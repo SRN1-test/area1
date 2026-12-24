@@ -196,7 +196,7 @@ try{const s=JSON.parse(mem.get('s1_ses')||'null');if(s){me=s.user;token=s.token}
 const opt=(a,v,first)=>(first?`<option value="">${first}</option>`:'')+a.map(x=>`<option ${x===v?'selected':''}>${e(x)}</option>`).join('');
 const f1=x=>Number(x).toFixed(2),isT=()=>me&&me.role!=='student',isA=()=>me&&me.role==='admin';
 /* ไฟล์เดียวใช้ได้ทั้งใน Apps Script และบน GitHub Pages (เรียกระบบหลังบ้านผ่านลิงก์นี้) */
-const API_URL='https://script.google.com/a/macros/srn1.go.th/s/AKfycbx5GMY2X9DkhYrOFcF4HNevHrAoixCLDuLnUD0gFg4f1WL8bAUx_YC11TRMK8ErbuKGjQ/exec';
+const API_URL='https://script.google.com/a/macros/srn1.go.th/s/AKfycbz05wpZ_g16Ta5Q9qxjppl5arUC6rCo-ss24MdPwaxrwwkltGUlpv7P60bU6RH0j0b8-g/exec';
 const inGas=()=>!!(window.google&&google.script&&google.script.run),NOCON='เชื่อมต่อระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง';
 const callApi=(a,p)=>inGas()?new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(()=>no(new Error(NOCON))).api(a,p||{},token)):fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a,p:p||{},t:token})}).then(r=>r.text(),()=>{throw new Error(NOCON)});
 async function api(a,p){const t=await callApi(a,p);let r;try{r=JSON.parse(t)}catch(_){throw new Error('ระบบหลังบ้านยังไม่พร้อม ให้ผู้ดูแลระบบอัปเดต Code.gs เป็นเวอร์ชันใหม่')}if(r.ok)return r.data;if(r.error.startsWith('หมดเวลาเข้าระบบ'))setMe(null);throw new Error(r.error)}
