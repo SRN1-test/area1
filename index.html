@@ -234,7 +234,7 @@ try{const s=JSON.parse(mem.get('s1_ses')||'null');if(s){me=s.user;token=s.token}
 const opt=(a,v,first)=>(first?`<option value="">${first}</option>`:'')+a.map(x=>`<option ${x===v?'selected':''}>${e(x)}</option>`).join('');
 const f1=x=>Number(x).toFixed(2),isT=()=>me&&me.role!=='student',isA=()=>me&&me.role==='admin';
 /* ไฟล์เดียวใช้ได้ทั้งใน Apps Script และบน GitHub Pages (เรียกระบบหลังบ้านผ่านลิงก์นี้) */
-const API_URL='https://script.google.com/a/macros/srn1.go.th/s/AKfycbzoSwex4utsikU48rxeHkORmyyjpfNM0TeDgkSc4n8ZX8EMt9CJWfvJxCtmUbSuSckpfQ/exec';
+const API_URL='https://script.google.com/a/macros/srn1.go.th/s/AKfycbyR1z1FNfzJN6q3c-yeDs4BffNwKQMhQx9OKeQ82epd0OFOa6rfdFMWdo0yAZCzCQJyGA/exec';
 const inGas=()=>!!(window.google&&google.script&&google.script.run),NOCON='เชื่อมต่อระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง';
 const callApi=(a,p)=>inGas()?new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(()=>no(new Error(NOCON))).api(a,p||{},token)):fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a,p:p||{},t:token})}).then(r=>r.text(),()=>{throw new Error(NOCON)});
 /* ข้อมูลหน้าแรกมาในคำสั่งเดียว แสดงชุดที่จำไว้ในเครื่องทันที แล้วอัปเดตเมื่อชุดใหม่มาถึง */
@@ -262,13 +262,15 @@ function mnSet(a){MN=a.filter(x=>x.on||!x.url).map(({id,name,url,on})=>({id,name
 async function menus(){mnSet(await boot().then(x=>x.menus,()=>api('menus')))}
 const NXI='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h11v11M19 5L6 18"/></svg>';
 function nav(){['niets','media'].forEach(k=>document.body.classList.toggle('off-'+k,mnOff(k)));
- const on=MN.filter(x=>x.on),ex=on.filter(x=>x.url),ln=x=>/^https:\/\//i.test(x.url)?`<a href="${e(x.url)}" target="_blank" rel="noopener" title="เปิดในแท็บใหม่">${e(x.name)}${NXI}</a>`:'',
+ const on=MN.filter(x=>x.on),ex=on.filter(x=>x.url),ln=x=>/^https:\/\//i.test(x.url)?`<a href="${e(x.url)}" data-out target="_top">${e(x.name)}${NXI}</a>`:'',
  bt=x=>`<button data-go="${x.id}" class="${page===x.id||(x.id==='niets'&&page==='bank')?'on':''}">${MNM[x.id]}</button>`,
  nm=me?e(isT()&&!isA()?me.school.replace('โรงเรียน','รร.'):me.name):'',
  draw=g=>{let k=0;$('#nav').innerHTML=on.map(x=>!x.url?(MNM[x.id]?bt(x):''):!g?ln(x):k++?'':`<span class="nvm"><button data-act="nmore" aria-expanded="false" aria-haspopup="true">เว็บเพิ่มเติม <i aria-hidden="true">▾</i></button><span class="nvd">${ex.map(ln).join('')}</span></span>`).join('')+(me?`<button data-go="${isT()?'work':'exam'}" class="${page==='work'||page==='exam'?'on':''}">${isA()?'ผู้ดูแลระบบ':isT()?'งานของครู':'ห้องสอบ'}</button><button data-act="logout" class="lgo" title="${e(me.school)}"><span>${nm}</span> · ออก</button>`:`<button class="btn pill" style="color:#fff;background:var(--p)" data-go="login">เข้าสู่ระบบ</button>`)};
  $('#burger').innerHTML=ic('menu');draw(false);
  const w=$('header .w');if(ex.length&&innerWidth>1120&&(ex.length>2||w.scrollWidth>w.clientWidth+1))draw(true)}
 addEventListener('resize',()=>{clearTimeout(nav.t);nav.t=setTimeout(nav,150)});
+document.addEventListener('click',v=>{const a=v.target.closest&&v.target.closest('a[data-out]');if(!a||v.button||v.ctrlKey||v.metaKey||v.shiftKey||v.altKey)return;let same=false;try{same=self===top&&history.length===1&&new URL(document.referrer).host===new URL(a.href).host}catch(_){}
+ if(same){v.preventDefault();const u=a.href;window.close();setTimeout(()=>{location.href=u},250)}});
 document.addEventListener('click',v=>{const m=$('.nvm');if(m&&!v.target.closest('.nvm')){m.classList.remove('mopn');m.firstChild.setAttribute('aria-expanded','false')}});
 const head=(t,d,c)=>{setTimeout(()=>{if($('.top #dots'))dots()},0);return `<div class="top t-${page}"><canvas id="dots" aria-hidden="true"></canvas><div class="w"><div><div class="crumb"><button data-go="home">หน้าแรก</button> / ${c||t}</div><h1>${t}</h1><p>${d}</p></div><div class="pic" aria-hidden="true">${artOf()}</div></div></div>`};
 /* ภาพประกอบหัวแต่ละหน้า */
